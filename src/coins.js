@@ -81,3 +81,29 @@ async function deleteImages(imageUrls) {
   }).filter(Boolean);
   if (paths.length) await supabase.storage.from(STORAGE_BUCKET).remove(paths);
 }
+
+// NUEVA: Importar CSV
+export async function importCSV(supabaseClient, text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+  const rows = lines.slice(1).map(line => {
+    const vals = line.split(',').map(v => v.trim().replace(/"/g, ''));
+    return headers.reduce((obj, h, i) => { obj[h] = vals[i]; return obj; }, {});
+  });
+
+  const validRows = rows.map(r => ({
+    nombre: r.nombre || r.name,
+    pais: r.pais || r.country,
+    año: parseInt(r.año || r.year || r.anio),
+    valor_facial: r.valor_facial || r.face_value || null,
+    composicion: r.composicion || r.composition || null,
+    estado: r.estado || r.status || 'repetida',
+    conservacion: r.conservacion || r.condition || null,
+    descripcion: r.descripcion || r.notes || r.description || null,
+    imagenes: []
+  })).filter(r => r.nombre && r.pais && r.año);
+
+  const { data, error } = await supabaseClient.from('monedas').insert(validRows).select();
+  if (error) throw error;
+  return data;
+}
