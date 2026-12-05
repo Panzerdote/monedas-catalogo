@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Catálogo de Monedas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header" role="banner">
+    <a href="#" class="brand" aria-label="Catálogo de Monedas - Inicio">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
+      <span class="brand-title">Mi Catálogo</span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="#" class="nav-link active" data-view="catalogo">Catálogo</a>
+      <a href="#" class="nav-link" data-view="estadisticas">Estadísticas</a>
+      <a href="#" class="nav-link" data-view="configuracion">Configuración</a>
+      <a href="#" class="nav-link" id="btnAdminPanel" style="display:none">⚙️ Admin</a>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="main" role="main">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Mi Catálogo de Monedas Repetidas</h1>
+      <p class="hero-subtitle">Organiza, filtra y gestiona tu colección. Modo administración para añadir, editar y subir fotos.</p>
+    </section>
+
+    <div class="stats" id="stats" style="display:none" aria-label="Estadísticas de la colección">
+      <article class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total monedas</div></article>
+      <article class="stat-card"><div class="stat-value" id="stat-repetidas">0</div><div class="stat-label">Repetidas</div></article>
+      <article class="stat-card"><div class="stat-value" id="stat-unicas">0</div><div class="stat-label">Únicas</div></article>
+      <article class="stat-card"><div class="stat-value" id="stat-intercambio">0</div><div class="stat-label">En intercambio</div></article>
+    </div>
+
+    <div class="toolbar" id="toolbar" style="display:none" role="search" aria-label="Filtros y búsqueda">
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="searchInput" placeholder="Buscar por nombre, país, año..." aria-label="Buscar monedas" autocomplete="off">
+      </div>
+      <div class="filter-group">
+        <select id="filterEstado" class="filter-select" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="repetida">Repetidas</option>
+          <option value="unica">Únicas</option>
+          <option value="intercambio">En intercambio</option>
+        </select>
+        <select id="filterPais" class="filter-select" aria-label="Filtrar por país"><option value="">Todos los países</option></select>
+        <select id="filterAño" class="filter-select" aria-label="Filtrar por año"><option value="">Todos los años</option></select>
+        <button type="button" class="btn btn-secondary" id="btnAddCoin" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir moneda</button>
+      </div>
+    </div>
+
+    <section aria-label="Lista de monedas">
+      <div class="grid" id="coinGrid" role="list"></div>
+      <div class="empty-state" id="emptyState" style="display:none" role="status">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <h3>No hay monedas aún</h3>
+        <p>Inicia sesión como administrador para añadir tu primera moneda al catálogo.</p>
+        <button class="btn btn-primary" id="btnFirstCoin" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir primera moneda</button>
+      </div>
+      <div class="loading" id="loadingState" style="display:none" aria-live="polite">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+        <span>Cargando catálogo...</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Bar -->
+  <div class="admin-bar" id="adminBar" role="status" aria-live="polite" style="display:none">
+    <div class="admin-bar-info">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.5rem;vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      Modo administración activo — <span id="adminUser"></span>
+    </div>
+    <div class="admin-bar-actions">
+      <button class="btn btn-ghost btn-sm" id="btnLogout">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <p>Catálogo de Monedas • Desarrollado con <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> y mucho cariño numismático</p>
+  </footer>
+
+  <!-- Modal Añadir/Editar Moneda -->
+  <div class="modal-overlay" id="coinModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <header class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Añadir moneda</h2>
+        <button class="modal-close" id="modalClose" aria-label="Cerrar"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </header>
+      <form class="modal-body" id="coinForm" novalidate>
+        <input type="hidden" id="coinId">
+        <div class="form-group">
+          <label for="coinNombre">Nombre de la moneda <span aria-hidden="true">*</span></label>
+          <input type="text" id="coinNombre" required placeholder="Ej: 2 Euros Conmemorativa Andalucía">
+          <div class="form-error" id="errNombre">El nombre es obligatorio</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="coinPais">País <span aria-hidden="true">*</span></label>
+            <input type="text" id="coinPais" required placeholder="España" list="paisesList">
+            <datalist id="paisesList"></datalist>
+            <div class="form-error" id="errPais">El país es obligatorio</div>
+          </div>
+          <div class="form-group">
+            <label for="coinAño">Año <span aria-hidden="true">*</span></label>
+            <input type="number" id="coinAño" required min="1000" max="2100" step="1" placeholder="2023">
+            <div class="form-error" id="errAño">Año inválido</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="coinValor">Valor facial</label>
+            <input type="text" id="coinValor" placeholder="2 € / $1 / 50p">
+          </div>
+          <div class="form-group">
+            <label for="coinComposicion">Composición</label>
+            <input type="text" id="coinComposicion" placeholder="Bimetálica / Plata / Cobre-níquel">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="coinEstado">Estado <span aria-hidden="true">*</span></label>
+          <select id="coinEstado" required>
+            <option value="">Seleccionar estado</option>
+            <option value="repetida">Repetida (tengo varias)</option>
+            <option value="unica">Única (solo una)</option>
+            <option value="intercambio">Disponible para intercambio</option>
+          </select>
+          <div class="form-error" id="errEstado">Selecciona un estado</div>
+        </div>
+        <div class="form-group">
+          <label for="coinConservacion">Conservación</label>
+          <select id="coinConservacion">
+            <option value="">—</option>
+            <option value="FDC">FDC (Flor de Cuño)</option>
+            <option value="EBC">EBC (Excelente Estado)</option>
+            <option value="MBC">MBC (Muy Bueno)</option>
+            <option value="BC">BC (Bueno)</option>
+            <option value="R">Regular</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="coinDescripcion">Descripción / Notas</label>
+          <textarea id="coinDescripcion" placeholder="Detalles, marcas, historia, motivo conmemorativo..."></textarea>
+        </div>
+        <fieldset class="form-group">
+          <legend>Imágenes <span class="form-help">Máx. 5 archivos · 5 MB cada uno · JPG, PNG, WEBP</span></legend>
+          <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Zona de subida de imágenes. Arrastra archivos aquí o haz clic para seleccionar.">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="upload-zone__prompt">
+              <p>Arrastra tus fotos aquí o <strong>haz clic para seleccionar</strong></p>
+            </div>
+            <div class="upload-preview" id="uploadPreview" role="list" aria-label="Vista previa de imágenes seleccionadas"></div>
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none" aria-hidden="true">
+          </div>
+          <div class="form-help" id="uploadHint">Las imágenes se subirán a Supabase Storage al guardar</div>
+        </fieldset>
+      </form>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="modalCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="modalSave" disabled><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.25rem"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Guardar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Borrar -->
+  <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal" style="max-width:400px">
+      <header class="modal-header"><h2 class="modal-title" id="deleteModalTitle">Eliminar moneda</h2></header>
+      <div class="modal-body" style="text-align:center">
+        <p id="deleteModalText">¿Estás seguro de que quieres eliminar esta moneda? Esta acción no se puede deshacer.</p>
+        <p id="deleteCoinName" style="font-weight:500;margin-top:.5rem;color:var(--accent)"></p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="deleteCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="deleteConfirm" style="background:#dc2626">Eliminar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
