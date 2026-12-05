@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient.js';
-import { getSession, signInWithEmail, signOut, onAuthChange } from './auth.js';
+import { getSession, signInWithPassword, signOut, onAuthChange } from './auth.js';
 import { fetchCoins, createCoin, updateCoin, deleteCoin } from './coins.js';
 import { renderGrid, renderCoinCard } from './ui/render.js';
 import { showAdminPanel } from './ui/adminPanel.js';
@@ -30,6 +30,7 @@ const els = {
   btnAddCoin: document.getElementById('btnAddCoin'),
   btnFirstCoin: document.getElementById('btnFirstCoin'),
   btnLogout: document.getElementById('btnLogout'),
+  btnLogin: document.getElementById('btnLogin'),
   btnAdminPanel: document.getElementById('btnAdminPanel'),
   searchInput: document.getElementById('searchInput'),
   filterEstado: document.getElementById('filterEstado'),
@@ -87,6 +88,7 @@ function setAdmin(user) {
   els.btnAddCoin.style.display = isAdmin ? 'inline-flex' : 'none';
   els.btnFirstCoin.style.display = isAdmin ? 'inline-flex' : 'none';
   els.btnAdminPanel.style.display = isAdmin ? 'inline-flex' : 'none';
+  els.btnLogin.style.display = isAdmin ? 'none' : 'inline-flex';
   if (isAdmin) {
     els.adminUser.textContent = user.email || user.id.slice(0, 8);
     els.hero.style.display = 'none';
@@ -162,10 +164,6 @@ function getFilteredCoins() {
 function refreshGrid() {
   renderGrid(els.coinGrid, getFilteredCoins(), !!currentUser, openEditModal, openDeleteModal);
 }
-
-// ============================================================
-// RENDER (delegado a ui/render.js)
-// ============================================================
 
 // ============================================================
 // MODALS & FORMS
@@ -379,14 +377,18 @@ function handleFiles(files) {
 }
 
 // ============================================================
-// SIGN IN (MAGIC LINK)
+// LOGIN (EMAIL + PASSWORD)
 // ============================================================
-async function signIn() {
-  const email = prompt('Introduce tu email de administrador:');
+function openLoginModal() {
+  const email = prompt('Email de administrador:');
   if (!email) return;
-  const { error } = await signInWithEmail(email);
-  if (error) toast('Error: ' + error.message, 'error');
-  else toast('Revisa tu email para el enlace de acceso', 'success');
+  const password = prompt('Contraseña:');
+  if (!password) return;
+
+  signInWithPassword(email, password).then(({ error }) => {
+    if (error) toast('Error: ' + error.message, 'error');
+    else toast('¡Bienvenido admin!', 'success');
+  });
 }
 
 // ============================================================
@@ -402,6 +404,7 @@ function bindEvents() {
   els.btnAddCoin.addEventListener('click', openAddModal);
   els.btnFirstCoin.addEventListener('click', openAddModal);
   els.btnLogout.addEventListener('click', signOut);
+  els.btnLogin.addEventListener('click', openLoginModal);
   els.btnAdminPanel.addEventListener('click', e => { e.preventDefault(); showAdminPanel(); });
 
   els.modalClose.addEventListener('click', () => closeModal(els.coinModal));
@@ -415,8 +418,6 @@ function bindEvents() {
   els.deleteModal.addEventListener('click', e => { if (e.target === els.deleteModal) closeModal(els.deleteModal); });
 
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (els.coinModal.classList.contains('open')) closeModal(els.coinModal); if (els.deleteModal.classList.contains('open')) closeModal(els.deleteModal); } });
-
-  els.hero.addEventListener('click', () => { if (!currentUser) signIn(); });
 
   initUploadZone();
 }
